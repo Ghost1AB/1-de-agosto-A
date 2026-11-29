@@ -1,235 +1,869 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento 2026</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Cinzel:wght@500;600&family=Great+Vibes&display=swap');
 
-    <meta charset="UTF-8">
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+      position: relative;
+      background: #1a120b;
+    }
 
-    <title>Para Andrea ❤️</title>
+    .background {
+      position: fixed;
+      inset: 0;
+      background: url('fondo.png') center center / cover no-repeat;
+      z-index: 0;
+    }
 
-    <link rel="stylesheet" href="style.css">
+    .background::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 1;
+    }
 
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      animation: fall linear infinite;
+      pointer-events: none;
+      z-index: 5;
+      user-select: none;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 20px 10px;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      background: linear-gradient(to right, #fde68a, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+
+    .subtitle {
+      font-family: 'Cinzel', serif;
+      color: #fde68a;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    }
+
+    .progress-container {
+      max-width: 300px;
+      margin: 20px auto 0;
+      background: rgba(0,0,0,0.4);
+      border-radius: 50px;
+      height: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, #fbbf24, #ef4444);
+      width: 0%;
+      transition: width 0.7s ease;
+      border-radius: 50px;
+    }
+
+    .progress-text {
+      text-align: center;
+      margin-top: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      color: #fde68a;
+      letter-spacing: 1px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+    }
+
+    .music-player {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 20;
+      background: rgba(0,0,0,0.55);
+      padding: 10px 16px;
+      border-radius: 50px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .music-player button {
+      background: none;
+      border: none;
+      color: #fde68a;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .music-player button:hover { transform: scale(1.15); }
+
+    .music-player span {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      color: #fde68a;
+      letter-spacing: 1px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-rows: 88px;
+      gap: 14px;
+      max-width: 900px;
+      margin: 25px auto 50px;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .door {
+      position: relative;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .door:hover:not(.locked):not(.opened) {
+      transform: translateY(-7px) scale(1.04);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.55), 0 0 22px rgba(251, 191, 36, 0.25);
+    }
+
+    .door::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 13px;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.22);
+      z-index: 2;
+    }
+
+    .door::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 13px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.22);
+      z-index: 2;
+    }
+
+    .bow {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 16px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .bow::before, .bow::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50% 50% 0 50%;
+      top: 0;
+    }
+
+    .bow::before { left: 0; transform: rotate(-45deg); background: inherit; }
+    .bow::after  { right: 0; transform: rotate(45deg); background: inherit; }
+
+    .bow-center {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      background: inherit;
+      border-radius: 50%;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      z-index: 6;
+    }
+
+    .number {
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      font-size: 1.65rem;
+      color: rgba(255,255,255,0.95);
+      text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      z-index: 4;
+      position: relative;
+      letter-spacing: 1px;
+    }
+
+    .door.opened .number { opacity: 0.25; font-size: 1.25rem; }
+
+    .door .content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.25;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.4s ease;
+      z-index: 4;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .door.opened .content { opacity: 1; transform: scale(1); }
+    .door.locked { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
+    .door.opened { filter: brightness(0.9); }
+
+    .gift-red     { background: linear-gradient(145deg, #b91c1c, #7f1d1d); }
+    .gift-green   { background: linear-gradient(145deg, #15803d, #14532d); }
+    .gift-gold    { background: linear-gradient(145deg, #d97706, #92400e); }
+    .gift-blue    { background: linear-gradient(145deg, #1d4ed8, #1e3a8a); }
+    .gift-purple  { background: linear-gradient(145deg, #7e22ce, #581c87); }
+    .gift-teal    { background: linear-gradient(145deg, #0f766e, #134e4a); }
+    .gift-rose    { background: linear-gradient(145deg, #be123c, #9f1239); }
+    .gift-indigo  { background: linear-gradient(145deg, #4338ca, #312e81); }
+
+    .gift-red .bow, .gift-red .bow-center     { background: #fbbf24; }
+    .gift-green .bow, .gift-green .bow-center { background: #fef3c7; }
+    .gift-gold .bow, .gift-gold .bow-center   { background: #fecaca; }
+    .gift-blue .bow, .gift-blue .bow-center   { background: #fde68a; }
+    .gift-purple .bow, .gift-purple .bow-center { background: #fbcfe8; }
+    .gift-teal .bow, .gift-teal .bow-center   { background: #fef08a; }
+    .gift-rose .bow, .gift-rose .bow-center   { background: #fde68a; }
+    .gift-indigo .bow, .gift-indigo .bow-center { background: #fbcfe8; }
+
+    .size-normal  { grid-column: span 1; grid-row: span 1; }
+    .size-wide    { grid-column: span 2; grid-row: span 1; }
+    .size-tall    { grid-column: span 1; grid-row: span 2; }
+    .size-large   { grid-column: span 2; grid-row: span 2; }
+
+    .size-wide .number, .size-tall .number { font-size: 1.9rem; }
+    .size-large .number { font-size: 2.5rem; }
+    .size-wide .content, .size-tall .content { font-size: 1rem; }
+    .size-large .content { font-size: 1.2rem; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal.active { opacity: 1; visibility: visible; }
+
+    .modal-content {
+      background: linear-gradient(160deg, #2a1c12, #1a120b);
+      border: 1px solid #fbbf24;
+      border-radius: 18px;
+      padding: 32px 28px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      transform: scale(0.88);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.active .modal-content { transform: scale(1); }
+
+    .modal-day {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      color: #fbbf24;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      color: #fde68a;
+    }
+
+    .modal-message {
+      white-space: pre-line;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: #e7d5b5;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .photo-container {
+      display: none;
+      margin: 15px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .photo-container img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 420px;
+      object-fit: contain;
+      background: #1a120b;
+      border-radius: 12px;
+    }
+
+    .coupon-section {
+      display: none;
+      margin-top: 8px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.35);
+    }
+
+    .coupon-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      color: #fbbf24;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      height: 110px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      cursor: grab;
+    }
+
+    .scratch-container:active { cursor: grabbing; }
+
+    .coupon-prize {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #7f1d1d, #b91c1c);
+      color: #fde68a;
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 10px;
+      z-index: 1;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: 12px;
+      touch-action: none;
+    }
+
+    .close-btn {
+      font-family: 'Cinzel', serif;
+      background: linear-gradient(to right, #f59e0b, #dc2626);
+      color: white;
+      border: none;
+      padding: 12px 34px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-top: 22px;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px 20px 30px;
+      color: #fde68a;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      position: relative;
+      z-index: 10;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+    }
+
+    @media (max-width: 700px) {
+      .calendar {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 78px;
+        gap: 11px;
+      }
+      .music-player { bottom: 12px; right: 12px; padding: 8px 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .calendar {
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 72px;
+        gap: 9px;
+      }
+      .number { font-size: 1.35rem; }
+      .size-wide .number, .size-tall .number { font-size: 1.5rem; }
+      .size-large .number { font-size: 1.9rem; }
+    }
+  </style>
 </head>
-
 <body>
 
-    <!-- Pantalla de Bienvenida -->
-    <section id="inicio">
+  <div class="background"></div>
 
-        <div class="contenido">
-
-            <h1>Para la niña más BONITA ❤️</h1>
-
-            <p>
-                Hay personas que llegan a tu vida...
-                <br><br>
-                y otras que hacen que quieras guardar
-                cada recuerdo para siempre.
-                <br><br>
-                Bienvenida a nuestro pequeño museo.
-            </p>
-
-            <button id="btnEntrar">
-                Entrar ❤️
-            </button>
-
-        </div>
-
-    </section>
-
-    <!-- Escritorio -->
-    <section id="museo">
-
-        <div class="mesa">
-
-            <!-- Decoración -->
-            <img src="img/imagen1.png" class="minion">
-
-            <!-- Polaroid 1 -->
-            <div class="polaroid"
-                 data-titulo="❤️ Como empezó todo ❤️"
-                 data-descripcion="03/02/2026"
-                 data-texto="Como empezó todo fue algo asombroso, creo que ninguno de los dos lo esperábamos, tú que pudiste entrar y solo irte, te quedaste y aunque no lo creas me dejaste con algo de curiosidad, quería saber más de ti, lo que te gusta ver, lo que te gusta escuchar, y creo que muchos se dieron cuenta de eso, que algunas veces preguntaban si éramos algo jaja, me gustó todo de ti, por eso te preguntaba sobre series, música y otras cosas, creo que hasta te pregunté tu estatura, es porque quería saber más de ti">
-
-                <img src="fotos/foto1.jpeg" alt="Como empezó todo">
-
-                <h3>
-                    ❤️ Como empezó todo ❤️
-                    <br>
-                    <small>03/02/2026</small>
-                </h3>
-
-            </div>
-
-            <!-- Polaroid 2 -->
-            <div class="polaroid foto2"
-                 data-titulo="🌸 lo que cuesta hablar 🌸"
-                 data-descripcion=""
-                 data-texto="Tuvimos problemas y algunas veces no dijimos cosas que queríamos decir y supongo que aún cuesta decir algunas cosas tanto de tu parte como de la mía y sé que algunas veces me cuesta hablar o expresarme, al igual que soy muy frío si se puede decir así, pero estoy tratando de mejorar porque desde hace tiempo sé que quiero algo contigo y como sé que muy pronto llegará tengo que esforzarme, quiero estar a tus expectativas y dar lo mejor de mí, quiero ser alguien que tú quieras compartir todo así como yo lo quiero todo contigo">
-
-                <img src="fotos/foto2.jpeg" alt="Lo que cuesta hablar">
-
-                <h3>
-                    🌸 lo que cuesta hablar 🌸
-                    <br>
-                    <small></small>
-                </h3>
-
-            </div>
-
-            <!-- Polaroid 3 -->
-            <div class="polaroid foto3"
-                 data-titulo="💕 nuestras llamadas 💕"
-                 data-descripcion="28/02/2026"
-                 data-texto="Cada llamada contigo me encanta y la primera vez que escuché tu voz me gustó mucho, me recuerdo que tenías pulsar para hablar jaja, y aún te sigues silenciando cuando te ríes pero me gusta porque algunas veces no llegas y te puedo escuchar y es una risa hermosa, me gusta, ojalá poder verte reír, la segunda y la tercera al igual que la cuarta y todas las que vienen sé que van a gustar y me van a poner nervioso una hora antes de entrar, me divierto escuchándote y ver algo mientras estamos hablando y el cómo hablas me gusta también, cómo te expresas, eso me gusta demasiado, quiero seguir haciendo llamadas contigo incluso si no quieres jugar o ver algo, mientras estés tú diré que sí">
-
-                <img src="fotos/foto3.jpeg" alt="Nuestras llamadas">
-
-                <h3>
-                    💕 nuestras llamadas 💕
-                    <br>
-                    <small>28/02/2026</small>
-                </h3>
-
-            </div>
-
-            <!-- Polaroid 4 -->
-            <div class="polaroid foto4"
-                 data-titulo="✨ las noches de juego ✨"
-                 data-descripcion=""
-                 data-texto="Las noches de juegos contigo son las mejores, la primera vez que jugamos fue porque te insistí mucho jaja, y supongo que por eso me aceptaste, que ya te habías cansado de escucharme jaja, pero no me importa si te molestaste, yo quería jugar contigo, quería tener algo contigo y si es algo que a los dos nos gusta como los videojuegos pues mucho mejor, Fortnite, Roblox, Plato y otros juegos que quiero jugar contigo, quiero seguir creando recuerdos contigo y no solo en lo virtual, también quiero hacer cosas cuando nos veamos, te gusta el voleibol entonces hay que jugarlo, quiero más recuerdos contigo, no importa de qué, mientras sea contigo por mí está bien">
-
-                <img src="fotos/foto4.jpeg" alt="Las noches de juego">
-
-                <h3>
-                    ✨ las noches de juego ✨
-                    <br>
-                    <small></small>
-                </h3>
-
-            </div>
-
-            <!-- Polaroid 5 -->
-            <div class="polaroid foto5"
-                 data-titulo="💛 nuestra primera cita 💛"
-                 data-descripcion="??/??/2026"
-                 data-texto="Esto quiero que lo escribamos juntos, qué te parece?">
-
-                <img src="fotos/foto5.jpg" alt="Nuestra primera cita">
-
-                <h3>
-                    💛 nuestra primera cita 💛
-                    <br>
-                    <small>??/??/2026</small>
-                </h3>
-
-            </div>
-
-            <!-- Flores decorativas -->
-            <img src="img/imagen2.jpg" class="flor flor1">
-            <img src="img/imagen3.jpg" class="flor flor2">
-
-            <!-- Sobre -->
-            <div class="sobre" id="abrirCarta" title="Abrir carta">
-                💌
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- Visor de fotos -->
-    <div id="visorFotos" class="visor-fotos">
-
-        <button id="cerrarVisor"
-                class="cerrar-visor"
-                aria-label="Cerrar visor">
-            &times;
-        </button>
-
-        <button id="fotoAnterior"
-                class="flecha-visor izquierda"
-                aria-label="Foto anterior">
-            &#10094;
-        </button>
-
-        <div class="contenido-visor">
-
-            <img id="imagenVisor"
-                 src=""
-                 alt="Recuerdo ampliado">
-
-            <div class="texto-visor">
-
-                <h2 id="tituloVisor"></h2>
-
-                <p id="descripcionVisor"></p>
-
-                <p id="mensajeVisor" class="mensaje-visor"></p>
-
-            </div>
-
-        </div>
-
-        <button id="fotoSiguiente"
-                class="flecha-visor derecha"
-                aria-label="Foto siguiente">
-            &#10095;
-        </button>
-
+  <header>
+    <h1>Calendario de Adviento</h1>
+    <p class="subtitle">Diciembre 2026</p>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
     </div>
+    <p class="progress-text" id="progressText">0 / 24 abiertas</p>
+  </header>
 
-    <!-- Carta especial -->
-    <div id="modalCarta" class="modal-carta">
+  <div class="calendar" id="calendar"></div>
 
-        <div class="papel-carta">
+  <div class="music-player">
+    <button id="playBtn" onclick="toggleMusic()">▶️</button>
+    <span>Música</span>
+    <audio id="bgMusic" loop>
+      <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+  </div>
 
-            <button id="cerrarCarta"
-                    class="cerrar-carta"
-                    aria-label="Cerrar carta">
-                &times;
-            </button>
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <div class="modal-day" id="modalDay">Día 1</div>
+      <h2 class="modal-title" id="modalTitle">¡Feliz Adviento!</h2>
+      <p class="modal-message" id="modalMessage"></p>
 
-            <div class="decoracion-carta">
-                ❤️
-            </div>
+      <!-- FOTO -->
+      <div class="photo-container" id="photoContainer">
+        <img id="photoImage" src="" alt="Foto especial">
+      </div>
 
-            <h2>Para Andrea ❤️</h2>
-
-            <div class="contenido-carta">
-
-                <p>
-                    esto lo voy haciendo desde hace mucho tiempo y queria mostrartelo,      
-                    quiero que esto siga creciendo más y más. 
-                </p>
-
-                <p>
-                    Y justo vi que el 1 de agosto era el día de la novia, 
-                    aquí no se celebra y aún no tenemos nada, 
-                    pero quería darte un pequeño detalle
-                </p>
-
-                <p>
-                    No necesito un día especial para demostrarte lo que siento, 
-                    porque cada momento contigo ya lo es, 
-                    ❤️te quiero mucho colocha❤️
-                </p>
-
-            </div>
-
-            <p class="firma-carta">
-                Con cariño,<br>
-                Khris ❤️
-            </p>
-
+      <!-- CUPÓN RASPABLE -->
+      <div class="coupon-section" id="couponSection">
+        <div class="coupon-label">Raspa tu cupón</div>
+        <div class="scratch-container" id="scratchContainer">
+          <div class="coupon-prize" id="couponPrize">Premio</div>
+          <canvas id="scratchCanvas"></canvas>
         </div>
+      </div>
 
+      <!-- CANCIÓN -->
+      <div class="audio-section" id="audioSection" style="display:none; margin-top: 18px;">
+        <button id="dayAudioBtn" style="
+          background: linear-gradient(to right, #f59e0b, #dc2626);
+          color: white;
+          border: none;
+          padding: 12px 28px;
+          border-radius: 50px;
+          font-family: 'Cinzel', serif;
+          font-size: 0.95rem;
+          cursor: pointer;
+          letter-spacing: 1px;
+        ">▶️ Escuchar canción</button>
+        <audio id="dayAudio" preload="none"></audio>
+      </div>
+
+      <button class="close-btn" onclick="closeModal()">Cerrar</button>
     </div>
+  </div>
 
-    <script src="script.js"></script>
+  <footer>Hecho con amor • 2026</footer>
 
+  <script>
+    const daysContent = [
+      { title: "¡Hoy comienza!", message: "Hoy comienza el camino hacia la Navidad, una Navidad que no vamos a pasar juntos como los dos quisiéramos, pero espero de todo corazón que sea la última que pasemos así, sé que esto que hice no es perfecto y tal vez te hubiera gustado tener uno de verdad, pero quiero que sepas que lo hice con muchísimo cariño para ti, cada día espero poder sorprenderte, sacarte una sonrisa y hacerte sentir un poquito más cerca de mí, recuerda que, aunque la distancia nos separe, siempre estás presente en mis pensamientos y en mi corazón, te amo ❤️" },
+      { 
+        title: "una pequeña aventura", 
+        message: `16 cosas que me gustan de ti
+Me gusta tu voz.
+Me gustan tus colochos.
+Me gustan tus ojitos chinos.
+Me gusta cómo escribes.
+Me gusta imaginarte mientras estás escribiendo.
+Me gustan tus uñas.
+Me gusta cómo te expresas.
+Me gusta cómo hablas de tu familia.
+Me gusta cómo me quieres.
+Me gusta cómo te enojas.
+Me gusta cómo te ríes.
+Me gusta cómo juegas.
+Me gusta cuando te equivocas y dices "ti". ❤️
+Me gusta cómo te esfuerzas.
+Me gusta cómo eres.
+Me gusta lo que transmites.`
+      },
+      { title: "que preparé especialmente", 
+        message: `cuando me enamore de ti, entendi que no era
+que todas aquellas personas que heblaron del amor
+estuvieran mal, sino que nunca me hablaron de ti` },
+      { title: "para ti,", message: "Estos cupones son para que los uses cuando quieras. No tienen fecha de vencimiento, pero sí una condición: ¡tienes que canjearlos! ❤️", coupon: "hacemos todo lo que tu quieras" },
+      { title: "porque aunque", message: "Un día más amándote como siempre, aunque cada día encuentro nuevas razones para quererte aún más. 💖 Colocha hermosa. " },
+      { title: "la distancia", message: "La distancia es mucha, pero mi amor por ti es aún más grande. Y sé que le va a ganar mientras tú estés conmigo. ❤️" },
+      { title: "nos tenga lejos,", message: "Te dedico esta canción porque cada vez que la escucho, inevitablemente pienso en ti y en tus hermosos rizos. Mujer de Rizos❤️", audio: "cancion7.mp3" },
+      { title: "quiero que sepas", message: "Quiero que sepas que eres la única mujer que está en mi corazón y la única con la que quiero quedarme. No por unos meses ni por un tiempo, sino para siempre. ❤️" },
+      { title: "que cada día", message: "Este cupón tienes que activarlo sí o sí para que podamos comer juntos. 🍔❤️", coupon: "🍔 Vale por una hamburguesa de McDonald" },
+      { title: "encuentro una razón", message: "No veo defectos en ti. Solo veo una y mil razones para quedarme contigo toda la vida. ❤️" },
+      { title: "para sonreír,", message: "No existe nada más lindo que reír contigo un rato, olvidar lo malo y poder ver esa linda sonrisa de mi colocha. " },
+      { title: "y muchas de ellas", message: "Te dedico Amor de Cine porque contigo podría hacer cualquier cosa y daría lo que fuera por ti, pero solo por ti. ❤️", audio: "cancion12.mp3" },
+      { title: "tienen tu nombre,", message: "Todas mis mañanas tienen tu nombre, porque eres lo primero en lo que pienso al despertar. Y todas mis noches también te pertenecen, porque eres mi último pensamiento antes de dormir. ❤️" },
+      { title: "ojalá pudiera", message: "🎬 Vale por cualquier película o serie que quieras. Tú eliges qué veremos y yo te acompañaré. ❤️", coupon: "🎬 Vale por una noche de cualquier película" },
+      { title: "abrazarte ahora mismo,", message: "De lo único que tengo ganas estos días es de abrazarte, quedarme contigo y no soltarte nunca. ❤️" },
+      { title: "compartir contigo", message: "Mi mejor película y serie de este año comenzó cuando tú apareciste en mi vida, y espero que sigan saliendo nuevas temporadas porque me encanta compartir esta historia contigo. ❤️", image: "foto16.jpg" },
+      { title: "cada lucecita,", message: "Dicen que cada lucecita tiene su propio brillo. Para mí, ninguna brilla tanto como tú, porque iluminaste mi vida desde el día en que llegaste a ella. ❤️" },
+      { title: "cada regalo", message: "Si hago cosas por ti, no es para que me quieras. Es para que sepas cuánto te quiero. ❤️" },
+      { title: "y cada momento", message: "Cada momento contigo es único, porque estás tú. Y eso basta para convertir cualquier instante en algo especial e inolvidable. ❤️" },
+      { title: "de esta Navidad,", message: "Si alguien me preguntara qué fue lo mejor de esta Navidad, no tendría que pensarlo dos veces: tú. ❤️" },
+      { title: "hasta que llegue", message: "⚠️ Atención: este cupón es de uso obligatorio. No puedes ignorarlo ni guardarlo para siempre porque ya sé cómo eres. Tienes que canjearlo sí o sí. ❤️.", coupon: "🎁 Vale por cualquier artículo de Ruka Essence que quieras." },
+      { title: "el día en que", message: "Entre millones de personas, la vida decidió cruzar nuestros caminos. Y desde entonces, no he dejado de agradecerlo. ❤️" },
+      { title: "ya no tengamos que", message: "Te dedico esta canción porque siento que es perfecta para ti. Cada vez que la escucho, no puedo evitar pensar en ti. ❤️", audio: "cancion23.mp3" },
+      { title: "extrañarnos, mi niña, te amo", message: "Que la magia de la Navidad llene tu vida de amor, paz y alegría, ¡Feliz Navidad!.❤️ Además, esta Navidad siempre será especial para mí, porque fue nuestro primer cumpleaños juntos: del mío al tuyo, compartiendo cada minuto contigo. 🎄✨", image: "foto24.jpg" }
+    ];
+
+    const giftStyles = [
+      { color: 'gift-red', size: 'size-normal' }, { color: 'gift-green', size: 'size-wide' },
+      { color: 'gift-gold', size: 'size-normal' }, { color: 'gift-blue', size: 'size-tall' },
+      { color: 'gift-purple', size: 'size-normal' }, { color: 'gift-teal', size: 'size-normal' },
+      { color: 'gift-rose', size: 'size-wide' }, { color: 'gift-indigo', size: 'size-normal' },
+      { color: 'gift-red', size: 'size-large' }, { color: 'gift-green', size: 'size-normal' },
+      { color: 'gift-gold', size: 'size-normal' }, { color: 'gift-blue', size: 'size-wide' },
+      { color: 'gift-purple', size: 'size-normal' }, { color: 'gift-teal', size: 'size-tall' },
+      { color: 'gift-rose', size: 'size-normal' }, { color: 'gift-indigo', size: 'size-normal' },
+      { color: 'gift-red', size: 'size-wide' }, { color: 'gift-green', size: 'size-normal' },
+      { color: 'gift-gold', size: 'size-normal' }, { color: 'gift-blue', size: 'size-normal' },
+      { color: 'gift-purple', size: 'size-tall' }, { color: 'gift-teal', size: 'size-normal' },
+      { color: 'gift-rose', size: 'size-wide' }, { color: 'gift-indigo', size: 'size-large' }
+    ];
+
+    const calendar = document.getElementById('calendar');
+    const modal = document.getElementById('modal');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const bgMusic = document.getElementById('bgMusic');
+    const playBtn = document.getElementById('playBtn');
+
+    let isPlaying = false;
+    let currentDayOpened = null;
+    let scratchedDays = JSON.parse(localStorage.getItem('adventScratched')) || [];
+
+    function toggleMusic() {
+      if (isPlaying) {
+        bgMusic.pause();
+        playBtn.textContent = '▶️';
+      } else {
+        bgMusic.play().catch(() => alert('Sube un archivo musica.mp3'));
+        playBtn.textContent = '⏸️';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    // Modo prueba activado (puedes abrir todos)
+   const today = new Date();
+    // const today = new Date(); // ← vuelve a esta línea cuando quieras el modo real
+
+    const currentDay = today.getDate();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    const isDecember2026 = currentMonth === 11 && currentYear === 2026;
+    const maxOpenableDay = isDecember2026 ? Math.min(currentDay, 24) : 0;
+
+    let openedDoors = JSON.parse(localStorage.getItem('advent2026')) || [];
+
+    function createSnow() {
+      for (let i = 0; i < 45; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = '❄';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.animationDuration = (Math.random() * 8 + 6) + 's';
+        flake.style.animationDelay = Math.random() * 7 + 's';
+        flake.style.fontSize = (Math.random() * 14 + 8) + 'px';
+        document.body.appendChild(flake);
+      }
+    }
+
+    function createDoors() {
+      for (let i = 1; i <= 24; i++) {
+        const style = giftStyles[i - 1];
+        const door = document.createElement('div');
+        door.className = `door ${style.color} ${style.size}`;
+        door.dataset.day = i;
+
+        const isOpened = openedDoors.includes(i);
+        const isLocked = i > maxOpenableDay;
+
+        if (isOpened) door.classList.add('opened');
+        else if (isLocked) door.classList.add('locked');
+
+        door.innerHTML = `
+          <div class="bow"><div class="bow-center"></div></div>
+          <span class="number">${i}</span>
+          <div class="content">${isOpened ? daysContent[i-1].title : ''}</div>
+        `;
+
+        door.addEventListener('click', () => openDoor(i, door));
+        calendar.appendChild(door);
+      }
+      updateProgress();
+    }
+
+    function openDoor(day, doorElement) {
+      if (day > maxOpenableDay) {
+        alert(`Todavía no puedes abrir el día ${day}. ¡Paciencia!`);
+        return;
+      }
+
+      if (!openedDoors.includes(day)) {
+        openedDoors.push(day);
+        localStorage.setItem('advent2026', JSON.stringify(openedDoors));
+        doorElement.classList.add('opened');
+        doorElement.querySelector('.content').textContent = daysContent[day-1].title;
+        updateProgress();
+      }
+
+      showModal(day);
+    }
+
+    function showModal(day) {
+      currentDayOpened = day;
+      const content = daysContent[day - 1];
+
+      document.getElementById('modalDay').textContent = `Día ${day}`;
+      document.getElementById('modalTitle').textContent = content.title;
+      document.getElementById('modalMessage').textContent = content.message;
+
+      // Foto
+      const photoContainer = document.getElementById('photoContainer');
+      const photoImage = document.getElementById('photoImage');
+      if (content.image) {
+        photoImage.src = content.image;
+        photoContainer.style.display = 'block';
+      } else {
+        photoContainer.style.display = 'none';
+      }
+
+      // Cupón
+      const couponSection = document.getElementById('couponSection');
+      if (content.coupon) {
+        document.getElementById('couponPrize').textContent = content.coupon;
+        couponSection.style.display = 'block';
+        setTimeout(() => initScratch(day), 50);
+      } else {
+        couponSection.style.display = 'none';
+      }
+
+      // Canción del día
+      setupDayAudio(content.audio);
+
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      const dayAudio = document.getElementById('dayAudio');
+      if (dayAudio) dayAudio.pause();
+    }
+
+    function updateProgress() {
+      const total = openedDoors.length;
+      progressBar.style.width = (total / 24) * 100 + '%';
+      progressText.textContent = `${total} / 24 abiertas`;
+    }
+
+    function initScratch(day) {
+      const canvas = document.getElementById('scratchCanvas');
+      const container = document.getElementById('scratchContainer');
+      const ctx = canvas.getContext('2d');
+
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      if (scratchedDays.includes(day)) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      ctx.fillStyle = '#c0c0c0';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#555';
+      ctx.font = 'bold 16px Cinzel, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦ RASPA AQUÍ ✦', canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function start(e) {
+        isDrawing = true;
+        scratch(e);
+      }
+
+      function end() {
+        isDrawing = false;
+        checkScratchProgress(day);
+      }
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = scratch;
+      canvas.onmouseup = end;
+      canvas.onmouseleave = end;
+
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = scratch;
+      canvas.ontouchend = end;
+    }
+
+    function checkScratchProgress(day) {
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let transparent = 0;
+
+      for (let i = 3; i < imageData.data.length; i += 4) {
+        if (imageData.data[i] < 128) transparent++;
+      }
+
+      const percent = transparent / (imageData.data.length / 4);
+
+      if (percent > 0.45 && !scratchedDays.includes(day)) {
+        scratchedDays.push(day);
+        localStorage.setItem('adventScratched', JSON.stringify(scratchedDays));
+      }
+    }
+
+    function setupDayAudio(audioFile) {
+      const audioSection = document.getElementById('audioSection');
+      const dayAudio = document.getElementById('dayAudio');
+      const dayAudioBtn = document.getElementById('dayAudioBtn');
+
+      if (audioFile) {
+        dayAudio.src = audioFile;
+        audioSection.style.display = 'block';
+
+        dayAudioBtn.onclick = () => {
+          if (dayAudio.paused) {
+            if (!bgMusic.paused) bgMusic.pause();
+            dayAudio.play();
+            dayAudioBtn.textContent = '⏸️ Pausar';
+          } else {
+            dayAudio.pause();
+            dayAudioBtn.textContent = '▶️ Escuchar canción';
+          }
+        };
+
+        dayAudio.onended = () => {
+          dayAudioBtn.textContent = '▶️ Escuchar canción';
+        };
+      } else {
+        audioSection.style.display = 'none';
+        dayAudio.pause();
+        dayAudio.src = '';
+      }
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+
+    createSnow();
+    createDoors();
+  </script>
 </body>
-
 </html>
